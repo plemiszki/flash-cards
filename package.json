@@ -20,7 +20,7 @@
     "title-case": "^3.0.0"
   },
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
