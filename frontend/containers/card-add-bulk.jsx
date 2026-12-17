@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import Modal from "react-modal";
 import {
   Button,
   Spinner,
@@ -6,6 +7,53 @@ import {
   createEntity,
   sendRequest,
 } from "handy-components";
+
+const importModalStyles = {
+  overlay: {
+    background: "rgba(0, 0, 0, 0.50)",
+  },
+  content: {
+    background: "#FFFFFF",
+    margin: "auto",
+    width: 700,
+    maxWidth: "90%",
+    height: 400,
+    boxSizing: "border-box",
+    border: "solid 1px #5F5F5F",
+    borderRadius: "6px",
+  },
+};
+
+// Parses "Q: ..." / "A: ..." pairs. Lines without a prefix continue the
+// question or answer above them. Throws if any card is incomplete.
+const parseImportText = (text) => {
+  const cards = [];
+  let field = null;
+  text.split(/\r?\n/).forEach((line, i) => {
+    const [, prefix, rest] = line.match(/^\s*([QA]):(.*)$/) || [];
+    if (prefix === "Q") {
+      cards.push({ question: rest, answer: "", tags: "" });
+      field = "question";
+    } else if (prefix === "A") {
+      if (field !== "question")
+        throw new Error(`Line ${i + 1}: "A:" without a "Q:" before it.`);
+      cards[cards.length - 1].answer = rest;
+      field = "answer";
+    } else if (field) {
+      cards[cards.length - 1][field] += `\n${line}`;
+    } else if (line.trim()) {
+      throw new Error(`Line ${i + 1}: expected a line starting with "Q:".`);
+    }
+  });
+  if (cards.length === 0) throw new Error("No cards found.");
+  return cards.map((card, i) => {
+    const question = card.question.trim();
+    const answer = card.answer.trim();
+    if (!question) throw new Error(`Card ${i + 1} has no question.`);
+    if (!answer) throw new Error(`Card ${i + 1} ("${question}") has no answer.`);
+    return { ...card, question, answer };
+  });
+};
 
 export default function CardAddBulk() {
   const [prompt, setPrompt] = useState("");
@@ -17,6 +65,9 @@ export default function CardAddBulk() {
   const [generationError, setGenerationError] = useState("");
   const [chatHistory, setChatHistory] = useState([]);
   const [availableTags, setAvailableTags] = useState([]);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importText, setImportText] = useState("");
+  const [importError, setImportError] = useState("");
   const textareaRef = useRef(null);
 
   useEffect(() => {
@@ -176,6 +227,22 @@ export default function CardAddBulk() {
           }),
       ),
     ).finally(() => setProcessing(false));
+  };
+
+  const openImportModal = () => {
+    setImportText("");
+    setImportError("");
+    setImportModalOpen(true);
+  };
+
+  const handleImport = () => {
+    try {
+      const imported = parseImportText(importText);
+      setCards((prev) => [...prev, ...imported]);
+      setImportModalOpen(false);
+    } catch (err) {
+      setImportError(err.message);
+    }
   };
 
   const handleGenerate = () => {
@@ -459,7 +526,10 @@ export default function CardAddBulk() {
                 <div
                   key={index}
                   className="card-row"
-                  style={card.result === "error" ? { border: "1px solid red" } : {}}
+                  style={{
+                    ...(card.result !== "success" && { background: "#fffde7" }),
+                    ...(card.result === "error" && { border: "1px solid red" }),
+                  }}
                 >
                   <div style={{ position: "absolute", top: 10, right: 12 }}>
                     {card.result === "success" ? (
@@ -543,6 +613,11 @@ export default function CardAddBulk() {
                 onClick={handleAdd}
                 disabled={processing || !cards.some((c) => c.result !== "success")}
               />
+              <Button
+                text="Import"
+                onClick={openImportModal}
+                disabled={processing || generating}
+              />
               {cards.some((c) => c.result === "success") && (
                 <Button
                   text="Clear Saved"
@@ -565,6 +640,48 @@ export default function CardAddBulk() {
         <GrayedOut visible={processing} />
         <Spinner visible={processing} />
       </div>
+      <Modal
+        isOpen={importModalOpen}
+        onRequestClose={() => setImportModalOpen(false)}
+        contentLabel="Import Cards"
+        style={importModalStyles}
+      >
+        <div
+          className="handy-component"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 20,
+            height: "100%",
+          }}
+        >
+          <textarea
+            autoFocus
+            value={importText}
+            onChange={(e) => {
+              setImportText(e.target.value);
+              setImportError("");
+            }}
+            style={{
+              display: "block",
+              flex: 1,
+              width: "100%",
+              boxSizing: "border-box",
+              resize: "none",
+            }}
+          />
+          {importError && (
+            <div style={{ color: "red", fontSize: 13 }}>{importError}</div>
+          )}
+          <div style={{ textAlign: "right" }}>
+            <Button
+              text="Import"
+              onClick={handleImport}
+              disabled={!importText.trim()}
+            />
+          </div>
+        </div>
+      </Modal>
       <style jsx>{`
         .white-box * {
           user-select: none;
