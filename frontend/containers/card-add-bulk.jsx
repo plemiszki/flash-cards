@@ -377,196 +377,207 @@ export default function CardAddBulk() {
     <div className="handy-component full-index">
       <h1>Add Cards</h1>
       <div className="white-box">
-        <GrayedOut visible={processing} />
-        <Spinner visible={processing} />
-        <div className="chat-history">
-          {chatHistory.length === 0 ? (
-            <div className="chat-history-empty">(No chat history)</div>
-          ) : (
-            chatHistory.map((entry, i) =>
-              entry.role === "user" ? (
-                <div key={i} className="chat-bubble chat-bubble-user">
-                  {entry.content}
-                </div>
+        <div className="columns">
+          <div>
+            <div className="chat-history">
+              {chatHistory.length === 0 ? (
+                <div className="chat-history-empty">(No chat history)</div>
               ) : (
-                <div key={i} className="chat-bubble chat-bubble-assistant">
-                  {entry.message}
-                </div>
-              ),
-            )
-          )}
-          {generating && (
-            <div className="chat-bubble chat-bubble-assistant chat-bubble-pending">
-              <span className="dot" />
-              <span className="dot" />
-              <span className="dot" />
-            </div>
-          )}
-        </div>
-        <textarea
-          ref={textareaRef}
-          rows={5}
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          disabled={generating}
-          onKeyDown={(e) => {
-            if (
-              e.key === "Enter" &&
-              e.shiftKey &&
-              prompt.trim() &&
-              !generating
-            ) {
-              e.preventDefault();
-              handleGenerate();
-            }
-          }}
-          style={{
-            display: "block",
-            width: "100%",
-            boxSizing: "border-box",
-            marginBottom: 20,
-          }}
-        />
-        <div style={{ marginBottom: 30 }}>
-          <Button
-            text="Send"
-            onClick={handleGenerate}
-            disabled={generating || !prompt.trim()}
-          />
-        </div>
-        {generationError && (
-          <div style={{ color: "red", fontSize: 13, marginBottom: 8 }}>
-            {generationError}
-          </div>
-        )}
-        <hr />
-        {cards.length === 0 && (
-          <div
-            style={{
-              background: "#f0f0f0",
-              border: "1px solid lightgray",
-              borderRadius: 4,
-              padding: "10px 14px",
-              color: "black",
-            }}
-          >
-            No cards.
-          </div>
-        )}
-        <div className="cards-grid">
-          {cards.map((card, index) => (
-            <div
-              key={index}
-              className="card-row"
-              style={card.result === "error" ? { border: "1px solid red" } : {}}
-            >
-              <div style={{ position: "absolute", top: 10, right: 12 }}>
-                {card.result === "success" ? (
-                  <span
-                    onClick={() =>
-                      window.open(`/cards/${card.savedId}`, "_blank")
-                    }
-                    style={{
-                      color: "#4caf50",
-                      fontSize: 18,
-                      userSelect: "none",
-                      cursor: "pointer",
-                    }}
-                  >
-                    &#10003;
-                  </span>
-                ) : (
-                  <span
-                    onClick={() => deleteCard(index)}
-                    style={{
-                      cursor: "pointer",
-                      userSelect: "none",
-                      fontSize: 16,
-                      color: "#aaa",
-                    }}
-                  >
-                    &#128465;
-                  </span>
-                )}
-              </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "max-content 1fr",
-                  columnGap: 6,
-                  rowGap: 8,
-                }}
-              >
-                {renderField(
-                  card,
-                  index,
-                  "question",
-                  card.result === "success",
-                )}
-                {card.matchBins ? (
-                  <React.Fragment key="matchBins">
-                    <span
-                      style={{
-                        fontFamily: "TeachableSans-Bold",
-                        textAlign: "right",
-                        alignSelf: "start",
-                        userSelect: "none",
-                      }}
-                    >
-                      Matches:
-                    </span>
-                    <div>{renderMatchBins(card, index)}</div>
-                  </React.Fragment>
-                ) : (
-                  renderField(card, index, "answer", card.result === "success")
-                )}
-                {renderField(
-                  card,
-                  index,
-                  "tags",
-                  card.result === "success",
-                  "Tags",
-                )}
-              </div>
-              {card.result === "error" && (
-                <div style={{ marginTop: 8, color: "red", fontSize: 12 }}>
-                  {card.error}
+                chatHistory.map((entry, i) =>
+                  entry.role === "user" ? (
+                    <div key={i} className="chat-bubble chat-bubble-user">
+                      {entry.content}
+                    </div>
+                  ) : (
+                    <div key={i} className="chat-bubble chat-bubble-assistant">
+                      {entry.message}
+                    </div>
+                  ),
+                )
+              )}
+              {generating && (
+                <div className="chat-bubble chat-bubble-assistant chat-bubble-pending">
+                  <span className="dot" />
+                  <span className="dot" />
+                  <span className="dot" />
                 </div>
               )}
             </div>
-          ))}
-        </div>
-        <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
-          <Button
-            text="Add"
-            onClick={handleAdd}
-            disabled={processing || !cards.some((c) => c.result !== "success")}
-          />
-          {cards.some((c) => c.result === "success") && (
-            <Button
-              text="Clear Saved"
-              onClick={() =>
-                setCards((prev) => prev.filter((c) => c.result !== "success"))
-              }
+            <textarea
+              ref={textareaRef}
+              rows={5}
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              disabled={generating}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  e.shiftKey &&
+                  prompt.trim() &&
+                  !generating
+                ) {
+                  e.preventDefault();
+                  handleGenerate();
+                }
+              }}
+              style={{
+                display: "block",
+                width: "100%",
+                boxSizing: "border-box",
+                marginBottom: 20,
+              }}
             />
-          )}
-          {cards.some((c) => c.result !== "success") && (
-            <Button
-              text="Delete All"
-              onClick={() =>
-                setCards((prev) => prev.filter((c) => c.result === "success"))
-              }
-            />
-          )}
+            <div style={{ marginBottom: 30 }}>
+              <Button
+                text="Send"
+                onClick={handleGenerate}
+                disabled={generating || !prompt.trim()}
+              />
+            </div>
+            {generationError && (
+              <div style={{ color: "red", fontSize: 13, marginBottom: 8 }}>
+                {generationError}
+              </div>
+            )}
+          </div>
+          <div>
+            {cards.length === 0 && (
+              <div
+                style={{
+                  background: "#f0f0f0",
+                  border: "1px solid lightgray",
+                  borderRadius: 4,
+                  padding: "10px 14px",
+                  color: "black",
+                }}
+              >
+                No cards.
+              </div>
+            )}
+            <div className="cards-grid">
+              {cards.map((card, index) => (
+                <div
+                  key={index}
+                  className="card-row"
+                  style={card.result === "error" ? { border: "1px solid red" } : {}}
+                >
+                  <div style={{ position: "absolute", top: 10, right: 12 }}>
+                    {card.result === "success" ? (
+                      <span
+                        onClick={() =>
+                          window.open(`/cards/${card.savedId}`, "_blank")
+                        }
+                        style={{
+                          color: "#4caf50",
+                          fontSize: 18,
+                          userSelect: "none",
+                          cursor: "pointer",
+                        }}
+                      >
+                        &#10003;
+                      </span>
+                    ) : (
+                      <span
+                        onClick={() => deleteCard(index)}
+                        style={{
+                          cursor: "pointer",
+                          userSelect: "none",
+                          fontSize: 16,
+                          color: "#aaa",
+                        }}
+                      >
+                        &#128465;
+                      </span>
+                    )}
+                  </div>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "max-content 1fr",
+                      columnGap: 6,
+                      rowGap: 8,
+                    }}
+                  >
+                    {renderField(
+                      card,
+                      index,
+                      "question",
+                      card.result === "success",
+                    )}
+                    {card.matchBins ? (
+                      <React.Fragment key="matchBins">
+                        <span
+                          style={{
+                            fontFamily: "TeachableSans-Bold",
+                            textAlign: "right",
+                            alignSelf: "start",
+                            userSelect: "none",
+                          }}
+                        >
+                          Matches:
+                        </span>
+                        <div>{renderMatchBins(card, index)}</div>
+                      </React.Fragment>
+                    ) : (
+                      renderField(card, index, "answer", card.result === "success")
+                    )}
+                    {renderField(
+                      card,
+                      index,
+                      "tags",
+                      card.result === "success",
+                      "Tags",
+                    )}
+                  </div>
+                  {card.result === "error" && (
+                    <div style={{ marginTop: 8, color: "red", fontSize: 12 }}>
+                      {card.error}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
+              <Button
+                text="Add"
+                onClick={handleAdd}
+                disabled={processing || !cards.some((c) => c.result !== "success")}
+              />
+              {cards.some((c) => c.result === "success") && (
+                <Button
+                  text="Clear Saved"
+                  onClick={() =>
+                    setCards((prev) => prev.filter((c) => c.result !== "success"))
+                  }
+                />
+              )}
+              {cards.some((c) => c.result !== "success") && (
+                <Button
+                  text="Delete All"
+                  onClick={() =>
+                    setCards((prev) => prev.filter((c) => c.result === "success"))
+                  }
+                />
+              )}
+            </div>
+          </div>
         </div>
+        <GrayedOut visible={processing} />
+        <Spinner visible={processing} />
       </div>
       <style jsx>{`
         .white-box * {
           user-select: none;
         }
+        .columns {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 30px;
+          align-items: start;
+        }
         .cards-grid {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: minmax(0, 1fr);
           gap: 10px;
         }
         .card-row {
@@ -581,7 +592,7 @@ export default function CardAddBulk() {
           flex-direction: column;
           justify-content: flex-end;
           gap: 8px;
-          height: 180px;
+          height: 400px;
           overflow-y: auto;
           border: 1px solid #e4e9ed;
           border-radius: 4px;
