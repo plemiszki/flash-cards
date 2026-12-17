@@ -5,7 +5,7 @@ git_source(:github) do |repo_name|
   "https://github.com/#{repo_name}.git"
 end
 
-ruby '4.0.5'
+ruby '4.0.10'
 
 gem 'rails'
 gem 'pg'
