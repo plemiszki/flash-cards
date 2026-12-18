@@ -807,9 +807,7 @@ export default class QuizRun extends React.Component {
     });
   }
 
-  removeMatchItem(e) {
-    let itemName = e.target.innerHTML;
-    let binName = e.target.parentElement.parentElement.dataset.name;
+  removeMatchItem(binName, itemName) {
     let unmatchedItems = this.state.unmatchedItems;
     let matchedItems = this.state.matchedItems;
     removeFromArray(matchedItems[binName], itemName);
@@ -1382,7 +1380,7 @@ export default class QuizRun extends React.Component {
                 <li
                   key={itemName}
                   className={`bin-item${isIncorrect ? " incorrect" : ""}`}
-                  onClick={this.removeMatchItem.bind(this)}
+                  onClick={() => this.removeMatchItem(binName, itemName)}
                 >
                   {itemName}
                 </li>
